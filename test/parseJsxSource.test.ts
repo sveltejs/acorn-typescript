@@ -43,3 +43,19 @@ describe('generic arrow functions in JSX', () => {
 		);
 	});
 });
+
+describe('closing tag at the start of an expression', () => {
+	it.each([
+		['x = </>;', 'Unexpected token (1:5)'],
+		['x = </a>;', 'Unexpected token (1:5)'],
+		['function f() { x = </>; }', 'Unexpected token (1:20)']
+	])('throws a syntax error for %s', (source, message) => {
+		expect(() => parseJsxSource(source)).toThrow(SyntaxError);
+		expect(() => parseJsxSource(source)).toThrow(message);
+	});
+
+	it('keeps the control case a syntax error', () => {
+		expect(() => parseJsxSource('f(</>);')).toThrow(SyntaxError);
+		expect(() => parseJsxSource('f(</>);')).toThrow('Unexpected token (1:3)');
+	});
+});
