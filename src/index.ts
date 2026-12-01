@@ -5568,7 +5568,11 @@ export function tsPlugin(options?: {
 						super.updateContext(prevType);
 					}
 					this.exprAllowed = true;
-				} else if (type === tt.slash && prevType === tokTypes.jsxTagStart) {
+				} else if (
+					type === tt.slash &&
+					prevType === tokTypes.jsxTagStart &&
+					this.curContext() === tsTokContexts.tc_oTag
+				) {
 					// Do not consider JSX expr -> JSX open tag -> ... anymore.
 					this.parseEffects.truncate(this.context, this.context.length - 2);
 					this.parseEffects.append(this.context, tsTokContexts.tc_cTag); // reconsider as closing
