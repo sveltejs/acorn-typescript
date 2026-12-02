@@ -6,9 +6,9 @@
 # includes invalid syntax to pin down compiler error messages. This file
 # exists to catch *changes*, not to assert that anything ought to parse.
 # corpus: e9e477458d7b975ed5e43117fb85f6bc87363a6a
-# units: 16862  rejected: 1624 (9.63%)
+# units: 16862  rejected: 1620 (9.61%)
 
-## agreed (1596): TypeScript rejects these units too
+## agreed (1592): TypeScript rejects these units too
 
 compiler/ArrowFunctionExpression1.ts	The keyword 'public' is reserved (2:9)
 compiler/ClassDeclaration26.ts	Unexpected token (4:17)
@@ -1164,8 +1164,6 @@ conformance/parser/ecmascript5/Accessors/parserAccessors7.ts	getter should have 
 conformance/parser/ecmascript5/Accessors/parserAccessors8.ts	setter should have exactly one param (3:17)
 conformance/parser/ecmascript5/Accessors/parserAccessors9.ts	setter should have exactly one param (3:17)
 conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression1.ts	The keyword 'public' is reserved (2:9)
-conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression10.ts::fileJs.js	Unexpected token (9:0)
-conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression10.ts::fileTs.ts	Unexpected token (12:0)
 conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression11.ts::fileJs.js	Unexpected token (9:0)
 conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression11.ts::fileTs.ts	Unexpected token (12:0)
 conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression12.ts::fileJs.js	Unexpected token (9:0)
@@ -1174,8 +1172,6 @@ conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpre
 conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression3.ts	Unexpected token (2:15)
 conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression8.ts::fileJs.js	Unexpected token (9:0)
 conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression8.ts::fileTs.ts	Unexpected token (12:0)
-conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression9.ts::fileJs.js	Unexpected token (9:0)
-conformance/parser/ecmascript5/ArrowFunctionExpressions/parserArrowFunctionExpression9.ts::fileTs.ts	Unexpected token (12:0)
 conformance/parser/ecmascript5/ClassDeclarations/parserClassDeclaration1.ts	Unexpected token (2:18)
 conformance/parser/ecmascript5/ClassDeclarations/parserClassDeclaration2.ts	Unexpected token (2:21)
 conformance/parser/ecmascript5/ClassDeclarations/parserClassDeclaration3.ts	Unexpected token (2:21)
