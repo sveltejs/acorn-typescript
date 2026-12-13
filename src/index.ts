@@ -254,6 +254,10 @@ export function tsPlugin(options?: {
 			maybeInArrowParameters: boolean = false;
 			shouldParseArrowReturnType: any | undefined = undefined;
 			shouldParseAsyncArrowReturnType: any | undefined = undefined;
+			// Arrow start that may not have a return type (conditional consequent).
+			noArrowReturnTypeAt: number = -1;
+			// Consequent starts already known not to be return-typed arrows.
+			conditionalConsequentNotArrowAt: Set<number> = new Set();
 			decoratorStack: any[] = [[]];
 			importsStack: any[] = [[]];
 			/**
@@ -3699,12 +3703,43 @@ export function tsPlugin(options?: {
 				if (this.eat(tt.question)) {
 					let node = this.startNodeAt(startPos, startLoc);
 					node.test = expr;
-					node.consequent = this.parseMaybeAssign();
+					node.consequent = this.parseConditionalConsequent();
 					this.expect(tt.colon);
 					node.alternate = this.parseMaybeAssign(forInit);
 					return this.finishNode(node, 'ConditionalExpression');
 				}
 				return expr;
+			}
+
+			// `a ? (b) : c => d`: only read `(b): c => d` as an arrow if a `:` follows,
+			// as TypeScript does.
+			parseConditionalConsequent(): any {
+				if (!this.mayStartArrow()) return this.parseMaybeAssign();
+				const start = this.start;
+				if (!this.conditionalConsequentNotArrowAt.has(start)) {
+					const result = this.tryParse((abort) => {
+						const consequent = this.parseMaybeAssign();
+						if (!this.match(tt.colon)) abort();
+						return consequent;
+					});
+					if (result.node) return result.node;
+					this.conditionalConsequentNotArrowAt.add(start);
+				}
+				const oldNoArrowReturnTypeAt = this.noArrowReturnTypeAt;
+				this.noArrowReturnTypeAt = start;
+				try {
+					return this.parseMaybeAssign();
+				} finally {
+					this.noArrowReturnTypeAt = oldNoArrowReturnTypeAt;
+				}
+			}
+
+			// `(`, `async` or `ident =>`
+			mayStartArrow(): boolean {
+				if (this.type === tt.parenL) return true;
+				if (this.type !== tt.name) return false;
+				if (this.isContextual('async')) return true;
+				return this.input.startsWith('=>', this.nextTokenStart());
 			}
 
 			parseMaybeConditional(forInit, refDestructuringErrors) {
@@ -4171,7 +4206,14 @@ export function tsPlugin(options?: {
 				this.maybeInArrowParameters = true;
 				node.params = this.toAssignableList(params, true);
 				this.maybeInArrowParameters = false;
-				this.parseFunctionBody(node, true, false, forInit);
+				// The restriction carries into the body: `a ? (x) => (y) : T => z`
+				const oldNoArrowReturnTypeAt = this.noArrowReturnTypeAt;
+				if (node.start === oldNoArrowReturnTypeAt) this.noArrowReturnTypeAt = this.start;
+				try {
+					this.parseFunctionBody(node, true, false, forInit);
+				} finally {
+					this.noArrowReturnTypeAt = oldNoArrowReturnTypeAt;
+				}
 
 				this.yieldPos = oldYieldPos;
 				this.awaitPos = oldAwaitPos;
@@ -4599,11 +4641,13 @@ export function tsPlugin(options?: {
 				}
 			}
 
-			shouldParseArrow(exprList?: any) {
+			shouldParseArrow(exprList?: any, parenStart?: number) {
 				let shouldParseArrowRes: boolean;
 
 				if (this.match(tt.colon)) {
-					shouldParseArrowRes = exprList.every((expr) => this.isAssignable(expr, true));
+					shouldParseArrowRes =
+						parenStart !== this.noArrowReturnTypeAt &&
+						exprList.every((expr) => this.isAssignable(expr, true));
 				} else {
 					shouldParseArrowRes = !this.canInsertSemicolon();
 				}
@@ -4688,7 +4732,7 @@ export function tsPlugin(options?: {
 						innerEndLoc = this.lastTokEndLoc;
 					this.expect(tt.parenR);
 					this.maybeInArrowParameters = oldMaybeInArrowParameters;
-					if (canBeArrow && this.shouldParseArrow(exprList) && this.eat(tt.arrow)) {
+					if (canBeArrow && this.shouldParseArrow(exprList, startPos) && this.eat(tt.arrow)) {
 						this.checkPatternErrors(refDestructuringErrors, false);
 						this.checkYieldAwaitInDefaultParams();
 						this.yieldPos = oldYieldPos;
@@ -4738,8 +4782,9 @@ export function tsPlugin(options?: {
 				return this.finishNode(node, 'TaggedTemplateExpression');
 			}
 
-			shouldParseAsyncArrow(): boolean {
+			shouldParseAsyncArrow(startPos?: number): boolean {
 				if (this.match(tt.colon)) {
+					if (startPos === this.noArrowReturnTypeAt) return false;
 					const result = this.tryParse((abort) => {
 						const returnType = this.tsParseTypeOrTypePredicateAnnotation(tt.colon);
 						if (this.canInsertSemicolon() || !this.match(tt.arrow)) abort();
@@ -5000,7 +5045,7 @@ export function tsPlugin(options?: {
 						false,
 						refDestructuringErrors
 					);
-					if (maybeAsyncArrow && !optional && this.shouldParseAsyncArrow()) {
+					if (maybeAsyncArrow && !optional && this.shouldParseAsyncArrow(startPos)) {
 						this.checkPatternErrors(refDestructuringErrors, false);
 						this.checkYieldAwaitInDefaultParams();
 						if (this.awaitIdentPos > 0)
