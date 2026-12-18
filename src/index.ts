@@ -4856,7 +4856,7 @@ export function tsPlugin(options?: {
 				if (this.eat(tt.parenL)) {
 					const node = this.startNodeAtNode(expr);
 					node.callee = expr;
-					node.arguments = this.parseExprList(tt.parenR, false);
+					node.arguments = this.parseExprList(tt.parenR, this.ecmaVersion >= 8, false);
 					if (typeArguments) node.typeArguments = typeArguments;
 					return this.finishNode(node, 'CallExpression');
 				}

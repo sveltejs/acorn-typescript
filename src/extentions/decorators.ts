@@ -103,7 +103,7 @@ export default function generateParseDecorators(
 			if (this.eat(tt.parenL)) {
 				const node = this.startNodeAtNode(expr);
 				node.callee = expr;
-				node.arguments = this.parseExprList(tt.parenR, false);
+				node.arguments = this.parseExprList(tt.parenR, (this.options.ecmaVersion as number) >= 8);
 				return this.finishNode(node, 'CallExpression');
 			}
 
