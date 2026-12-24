@@ -3187,8 +3187,10 @@ export function tsPlugin(options?: {
 						(!aheadIsFrom || aheadIsBindingNamedFrom) &&
 						// import type = require("a");
 						ahead.type !== tt.eq &&
-						this.ts_eatContextualWithState('type', 1, enterHead)
+						// TypeScript accepts `type` written with an escape here
+						enterHead.type === tokTypes.type
 					) {
+						this.next();
 						this.importOrExportOuterKind = 'type';
 						node.importKind = 'type';
 						enterHead = this.lookahead();
@@ -3292,7 +3294,7 @@ export function tsPlugin(options?: {
 			parseExport(node: any, exports: any): any {
 				let enterHead = this.lookahead();
 				if (this.ts_eatWithState(tt._import, 2, enterHead)) {
-					if (this.ts_isContextual(tokTypes.type) && this.lookaheadCharCode() !== 61) {
+					if (this.type === tokTypes.type && this.lookaheadCharCode() !== 61) {
 						node.importKind = 'type';
 						this.importOrExportOuterKind = 'type';
 						this.next(); // eat "type"
@@ -5373,7 +5375,8 @@ export function tsPlugin(options?: {
 			}
 
 			parseImportSpecifier() {
-				const isMaybeTypeOnly = this.ts_isContextual(tokTypes.type);
+				// TypeScript accepts `type` written with an escape here
+				const isMaybeTypeOnly = this.type === tokTypes.type;
 
 				if (isMaybeTypeOnly) {
 					let node = this.startNode();
@@ -5433,7 +5436,7 @@ export function tsPlugin(options?: {
 			}
 
 			parseExportSpecifier(exports) {
-				const isMaybeTypeOnly = this.ts_isContextual(tokTypes.type);
+				const isMaybeTypeOnly = this.type === tokTypes.type;
 				const isString = this.match(tt.string);
 				if (!isString && isMaybeTypeOnly) {
 					let node = this.startNode();
