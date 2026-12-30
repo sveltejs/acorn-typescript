@@ -3162,6 +3162,14 @@ export function tsPlugin(options?: {
 				return nodes;
 			}
 
+			parseModuleSpecifier() {
+				if (this.type === tt.string) return this.parseExprAtom();
+				if (tokenCanStartExpression(this.type)) {
+					this.raise(this.start, TypeScriptError.StringLiteralExpected);
+				}
+				this.raise(this.start, TypeScriptError.ExpressionExpected);
+			}
+
 			/**
 			 * @param {Node} node this may be ImportDeclaration |
 			 * TsImportEqualsDeclaration
@@ -3225,7 +3233,7 @@ export function tsPlugin(options?: {
 				} else {
 					node.specifiers = this.parseImportSpecifiers();
 					this.expectContextual('from');
-					node.source = this.type === tt.string ? this.parseExprAtom() : this.unexpected();
+					node.source = this.parseModuleSpecifier();
 				}
 				// import assertions
 				this.parseMaybeImportAttributes(node);
@@ -3280,8 +3288,7 @@ export function tsPlugin(options?: {
 					}
 				}
 				this.expectContextual('from');
-				if (this.type !== tt.string) this.unexpected();
-				node.source = this.parseExprAtom();
+				node.source = this.parseModuleSpecifier();
 
 				this.parseMaybeImportAttributes(node);
 
@@ -3363,8 +3370,7 @@ export function tsPlugin(options?: {
 						node.declaration = null;
 						node.specifiers = this.parseExportSpecifiers(exports);
 						if (this.eatContextual('from')) {
-							if (this.type !== tt.string) this.unexpected();
-							node.source = this.parseExprAtom();
+							node.source = this.parseModuleSpecifier();
 
 							this.parseMaybeImportAttributes(node);
 						} else {

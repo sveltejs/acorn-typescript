@@ -25,6 +25,8 @@ export const TypeScriptError = {
 	EmptyTypeArguments: 'Type argument list cannot be empty.',
 	EmptyTypeParameters: 'Type parameter list cannot be empty.',
 	ExpectedAmbientAfterExportDeclare: "'export declare' must be followed by an ambient declaration.",
+	ExpressionExpected: 'Expression expected.',
+	StringLiteralExpected: 'String literal expected.',
 	ImportAliasHasImportType: "An import alias can not use 'import type'.",
 	IncompatibleModifiers: ({ modifiers }) =>
 		`'${modifiers[0]}' modifier cannot be used with '${modifiers[1]}' modifier.`,
