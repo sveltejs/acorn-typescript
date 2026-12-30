@@ -941,7 +941,7 @@ conformance/jsdoc/typedefOnStatements.ts::typedefOnStatements.js	Unsyntactic bre
 conformance/jsx/jsxAndTypeAssertion.tsx	Unexpected token (9:16)
 conformance/jsx/jsxAttributeInitializer.ts::a.tsx	Unterminated regular expression (11:16)
 conformance/jsx/jsxEsprimaFbTestSuite.tsx	Unexpected token `>`. Did you mean `&gt;` or `{">"}`? (42:40)
-conformance/jsx/jsxInvalidEsprimaTestSuite.tsx::1.tsx	RangeError: Invalid array length
+conformance/jsx/jsxInvalidEsprimaTestSuite.tsx::1.tsx	Unexpected token (6:1)
 conformance/jsx/jsxInvalidEsprimaTestSuite.tsx::10.tsx	Unexpected token (24:4)
 conformance/jsx/jsxInvalidEsprimaTestSuite.tsx::11.tsx	Expected corresponding JSX closing tag for <a.b.c> (26:7)
 conformance/jsx/jsxInvalidEsprimaTestSuite.tsx::12.tsx	Unexpected token (28:1)
