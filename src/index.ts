@@ -3164,7 +3164,19 @@ export function tsPlugin(options?: {
 
 			parseModuleSpecifier() {
 				if (this.type === tt.string) return this.parseExprAtom();
-				if (tokenCanStartExpression(this.type)) {
+				if (this.type === tt._import) {
+					const next = this.lookaheadCharCode();
+					if (next === 40 || next === 46) {
+						this.raise(this.start, TypeScriptError.StringLiteralExpected);
+					}
+					this.raise(this.start, TypeScriptError.ExpressionExpected);
+				}
+				if (
+					(tokenCanStartExpression(this.type) && this.type !== tokTypes.enum) ||
+					this.type === tt.slash ||
+					(this.type === tt.assign && this.value === '/=') ||
+					(this.type === tt.relational && this.value === '<')
+				) {
 					this.raise(this.start, TypeScriptError.StringLiteralExpected);
 				}
 				this.raise(this.start, TypeScriptError.ExpressionExpected);
