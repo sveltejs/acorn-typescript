@@ -4832,6 +4832,7 @@ export function tsPlugin(options?: {
 						elt = this.parseSpread(refDestructuringErrors);
 						if (this.maybeInArrowParameters && this.match(tt.colon)) {
 							elt.typeAnnotation = this.tsParseTypeAnnotation();
+							this.resetEndLocation(elt);
 						}
 						if (
 							refDestructuringErrors &&
